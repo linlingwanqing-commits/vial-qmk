@@ -13,16 +13,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#include "quantum.h"
+#include QMK_KEYBOARD_H
 
-//Indicator light function
-bool led_update_kb(led_t led_state) {
-    if (led_update_user(led_state)) {
-        if (led_state.caps_lock) {
-            rgblight_setrgb_at(255, 255, 255, 0); //white
-        } else {
-            rgblight_setrgb_at(0, 0, 0, 0);
-        }
+bool rgb_matrix_indicators_kb(void) {
+    if (!rgb_matrix_indicators_user()) {
+        return false;
+    }
+    if (host_keyboard_led_state().caps_lock) {
+        rgb_matrix_set_color(0, 255, 255, 255);
+    } else {
+        rgb_matrix_set_color(0, 0, 0, 0);
     }
     return true;
 }
