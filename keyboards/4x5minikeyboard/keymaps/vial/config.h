@@ -10,6 +10,6 @@
 
 #define MASTER_LEFT
 
-#define RGB_DI_PIN GP4
-#define RGBLED_NUM 2
-#define RGBLED_SPLIT {1, 1}
+#define WS2812_DI_PIN GP4
+#define RGB_MATRIX_LED_COUNT 38
+#define RGB_MATRIX_SPLIT { 19, 19 }
