@@ -1,5 +1,9 @@
 #pragma once
 
+#define VENDOR_ID 0x6A3F
+#define PRODUCT_ID 0x9C2D
+#define DEVICE_VER 0x0001
+
 #define VIAL_KEYBOARD_UID {0x4A, 0x5B, 0x6C, 0x7D, 0x8E, 0x9F, 0xA0, 0xB1}
 #define VIAL_UNLOCK_COMBO_ROWS {0, 0}
 #define VIAL_UNLOCK_COMBO_COLS {0, 1}
