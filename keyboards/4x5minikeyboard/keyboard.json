@@ -9,8 +9,7 @@
         "bootmagic": true,
         "extrakey": true,
         "mousekey": true,
-        "nkro": true,
-        "rgblight": true
+        "nkro": true
     },
   "matrix_pins": {
     "rows": ["GP1", "GP23", "GP22", "GP21"],
