@@ -1,28 +1,42 @@
-/* Copyright 2023 Citrus Lab
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
 #include QMK_KEYBOARD_H
 
-bool rgb_matrix_indicators_kb(void) {
-    if (!rgb_matrix_indicators_user()) {
-        return false;
+led_config_t g_led_config = {
+    {
+        // Key Matrix to LED Index
+        // 左半 4x5（行 0-3，列 0-4）
+        { 0,  1,  2,  3,  4 },
+        { 5,  6,  7,  8,  9 },
+        { 10, 11, 12, 13, 14 },
+        { 15, 16, NO_LED, 17, 18 },
+        // 右半 4x5（行 4-7，列 0-4）
+        { 19, 20, 21, 22, 23 },
+        { 24, 25, 26, 27, 28 },
+        { 29, 30, 31, 32, 33 },
+        { 34, 35, NO_LED, 36, 37 }
+    },
+    {
+        // LED Index to Physical Position
+        // 左半
+        { 0, 0 }, { 16, 0 }, { 32, 0 }, { 48, 0 }, { 64, 0 },
+        { 0, 16 }, { 16, 16 }, { 32, 16 }, { 48, 16 }, { 64, 16 },
+        { 0, 32 }, { 16, 32 }, { 32, 32 }, { 48, 32 }, { 64, 32 },
+        { 0, 48 }, { 20, 48 }, { 44, 48 }, { 60, 48 },
+        // 右半
+        { 80, 0 }, { 96, 0 }, { 112, 0 }, { 128, 0 }, { 144, 0 },
+        { 80, 16 }, { 96, 16 }, { 112, 16 }, { 128, 16 }, { 144, 16 },
+        { 80, 32 }, { 96, 32 }, { 112, 32 }, { 128, 32 }, { 144, 32 },
+        { 80, 48 }, { 100, 48 }, { 124, 48 }, { 140, 48 }
+    },
+    {
+        // LED Index to Flag
+        // 全部标记为 KEYLIGHT（按键背光）
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4,
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4,
+        4, 4, 4, 4
     }
-    if (host_keyboard_led_state().caps_lock) {
-        rgb_matrix_set_color(0, 255, 255, 255);
-    } else {
-        rgb_matrix_set_color(0, 0, 0, 0);
-    }
-    return true;
-}
+};
