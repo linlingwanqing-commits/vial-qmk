@@ -29,7 +29,6 @@ led_config_t g_led_config = {
     },
     {
         // LED Index to Flag
-        // 全部标记为 KEYLIGHT（按键背光）
         4, 4, 4, 4, 4,
         4, 4, 4, 4, 4,
         4, 4, 4, 4, 4,
@@ -40,3 +39,30 @@ led_config_t g_led_config = {
         4, 4, 4, 4
     }
 };
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+
+    if (layer > 0) {
+        for (uint8_t i = led_min; i < led_max; i++) {
+            if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
+                switch (layer) {
+                    case 1:  rgb_matrix_set_color(i, 255, 0, 0);     break; // 红
+                    case 2:  rgb_matrix_set_color(i, 255, 128, 0);   break; // 橙
+                    case 3:  rgb_matrix_set_color(i, 255, 255, 0);   break; // 黄
+                    case 4:  rgb_matrix_set_color(i, 128, 255, 0);   break; // 黄绿
+                    case 5:  rgb_matrix_set_color(i, 0, 255, 0);     break; // 绿
+                    case 6:  rgb_matrix_set_color(i, 0, 255, 128);   break; // 春绿
+                    case 7:  rgb_matrix_set_color(i, 0, 255, 255);   break; // 青
+                    case 8:  rgb_matrix_set_color(i, 0, 128, 255);   break; // 天蓝
+                    case 9:  rgb_matrix_set_color(i, 0, 0, 255);     break; // 蓝
+                    case 10: rgb_matrix_set_color(i, 128, 0, 255);   break; // 靛
+                    case 11: rgb_matrix_set_color(i, 255, 0, 255);   break; // 紫
+                    case 12: rgb_matrix_set_color(i, 255, 0, 128);   break; // 玫红
+                    default: rgb_matrix_set_color(i, 128, 128, 128); break; // 灰（13-15 层）
+                }
+            }
+        }
+    }
+    return false;
+}
