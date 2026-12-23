@@ -39,6 +39,33 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+
+    // 层数指示灯：layer > 0 时全键盘变色
+    if (layer > 0) {
+        for (uint8_t i = led_min; i < led_max; i++) {
+            if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
+                switch (layer) {
+                    case 1:  rgb_matrix_set_color(i, 255, 0, 0);     break;
+                    case 2:  rgb_matrix_set_color(i, 255, 128, 0);   break;
+                    case 3:  rgb_matrix_set_color(i, 255, 255, 0);   break;
+                    case 4:  rgb_matrix_set_color(i, 128, 255, 0);   break;
+                    case 5:  rgb_matrix_set_color(i, 0, 255, 0);     break;
+                    case 6:  rgb_matrix_set_color(i, 0, 255, 128);   break;
+                    case 7:  rgb_matrix_set_color(i, 0, 255, 255);   break;
+                    case 8:  rgb_matrix_set_color(i, 0, 128, 255);   break;
+                    case 9:  rgb_matrix_set_color(i, 0, 0, 255);     break;
+                    case 10: rgb_matrix_set_color(i, 128, 0, 255);   break;
+                    case 11: rgb_matrix_set_color(i, 255, 0, 255);   break;
+                    case 12: rgb_matrix_set_color(i, 255, 0, 128);   break;
+                    default: rgb_matrix_set_color(i, 128, 128, 128); break;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 基础层：按键随机颜色淡出
     for (uint8_t i = led_min; i < led_max; i++) {
         if (reactive_val[i] > 0) {
             HSV hsv = { .h = reactive_hue[i], .s = 255, .v = reactive_val[i] };
