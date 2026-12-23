@@ -1,20 +1,39 @@
 #include QMK_KEYBOARD_H
 
-static uint8_t reactive_hue[RGB_MATRIX_LED_COUNT];
-static uint8_t reactive_val[RGB_MATRIX_LED_COUNT];
-
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [0] = LAYOUT(
-        KC_ESC,  KC_Q,    KC_W,    KC_E,    KC_R,
+        // 左半 19 键
+        KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,
         KC_LCTL, KC_A,    KC_S,    KC_D,    KC_F,
         KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,
-        KC_ENT,  MO(1), KC_LALT, KC_SPC,
+        MO(2),  MO(1), KC_LALT, KC_SPC,
+        // 右半 19 键
         KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,
         KC_G,    KC_H,    KC_J,    KC_K,    KC_L,
         KC_B,    KC_N,    KC_M,    KC_P,    KC_RSFT,
-        KC_BSPC, KC_RALT, MO(1),   KC_DEL
+        KC_BSPC, KC_RGUI, MO(2),   MO(1)
     ),
     [1] = LAYOUT(
+        KC_ESC,  KC_F1, KC_F2, KC_F3, KC_F4,
+        KC_PGUP, KC_F5, KC_F6, KC_F7, KC_F8,
+        KC_PGDN, KC_F9, KC_F10, KC_F11, KC_F12,
+        KC_ENT, KC_TRNS, KC_DEL, KC_BSPC,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+    ),
+    [2] = LAYOUT(
+        KC_GRV, KC_1, KC_2, KC_3, KC_4,
+        KC_CAPS, KC_5, KC_6, KC_7, KC_8,
+        KC_LSFT, KC_9, KC_0, KC_MINS, KC_EQL,
+        KC_TRNS, KC_COMM, KC_DOT, KC_BSLS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+    ),
+    [3] = LAYOUT(
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
@@ -24,55 +43,63 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
     ),
-    // [2] 到 [15] 全部用 KC_TRNS 填充，和之前一样
+    [4] = LAYOUT(
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+    ),
+    [5] = LAYOUT(
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+    )
 };
-
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (record->event.pressed) {
-        uint8_t led_index = g_led_config.matrix_co[record->event.key.row][record->event.key.col];
-        if (led_index != NO_LED) {
-            reactive_hue[led_index] = rand() % 255;
-            reactive_val[led_index] = 255;
-        }
-    }
-    return true;
-}
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
 
-    // 层数指示灯：layer > 0 时全键盘变色
-    if (layer > 0) {
-        for (uint8_t i = led_min; i < led_max; i++) {
-            if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
-                switch (layer) {
-                    case 1:  rgb_matrix_set_color(i, 255, 0, 0);     break;
-                    case 2:  rgb_matrix_set_color(i, 255, 128, 0);   break;
-                    case 3:  rgb_matrix_set_color(i, 255, 255, 0);   break;
-                    case 4:  rgb_matrix_set_color(i, 128, 255, 0);   break;
-                    case 5:  rgb_matrix_set_color(i, 0, 255, 0);     break;
-                    case 6:  rgb_matrix_set_color(i, 0, 255, 128);   break;
-                    case 7:  rgb_matrix_set_color(i, 0, 255, 255);   break;
-                    case 8:  rgb_matrix_set_color(i, 0, 128, 255);   break;
-                    case 9:  rgb_matrix_set_color(i, 0, 0, 255);     break;
-                    case 10: rgb_matrix_set_color(i, 128, 0, 255);   break;
-                    case 11: rgb_matrix_set_color(i, 255, 0, 255);   break;
-                    case 12: rgb_matrix_set_color(i, 255, 0, 128);   break;
-                    default: rgb_matrix_set_color(i, 128, 128, 128); break;
-                }
-            }
-        }
+    if (layer == 0) {
         return false;
     }
 
-    // 基础层：按键随机颜色淡出
-    for (uint8_t i = led_min; i < led_max; i++) {
-        if (reactive_val[i] > 0) {
-            HSV hsv = { .h = reactive_hue[i], .s = 255, .v = reactive_val[i] };
-            RGB rgb = hsv_to_rgb(hsv);
-            rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
-            reactive_val[i] -= 8;
+    // 遍历矩阵，找到当前层上被设为 MO(1) 的键，把指示灯画到它对应的 LED 上
+    for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
+        for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
+            uint8_t index = g_led_config.matrix_co[row][col];
+            if (index == NO_LED || index < led_min || index >= led_max) {
+                continue;
+            }
+
+            uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){col, row});
+            if (kc == MO(1)) {
+                switch (layer) {
+                    case 1:  rgb_matrix_set_color(index, 255, 0, 0);     break; // 红
+                    case 2:  rgb_matrix_set_color(index, 255, 128, 0);   break; // 橙
+                    case 3:  rgb_matrix_set_color(index, 255, 255, 0);   break; // 黄
+                    case 4:  rgb_matrix_set_color(index, 128, 255, 0);   break; // 黄绿
+                    case 5:  rgb_matrix_set_color(index, 0, 255, 0);     break; // 绿
+                    case 6:  rgb_matrix_set_color(index, 0, 255, 128);   break; // 春绿
+                    case 7:  rgb_matrix_set_color(index, 0, 255, 255);   break; // 青
+                    case 8:  rgb_matrix_set_color(index, 0, 128, 255);   break; // 天蓝
+                    case 9:  rgb_matrix_set_color(index, 0, 0, 255);     break; // 蓝
+                    case 10: rgb_matrix_set_color(index, 128, 0, 255);   break; // 靛
+                    case 11: rgb_matrix_set_color(index, 255, 0, 255);   break; // 紫
+                    case 12: rgb_matrix_set_color(index, 255, 0, 128);   break; // 玫红
+                    default: rgb_matrix_set_color(index, 128, 128, 128); break; // 灰（13-15 层）
+                }
+            }
         }
     }
+
     return false;
 }
